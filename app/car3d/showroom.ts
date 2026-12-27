@@ -399,11 +399,11 @@ export function createShowroom(mount:HTMLElement,{lite=false,light=false,onStatu
  // The Mustang first, then the others one at a time, so the page never
  // compiles several cars at once.
  let progress=0
+ // Every file starts downloading now; they are prepared and compiled in
+ // order, one at a time, as each arrives.
+ const downloads=slots.map(slot=>loader.loadAsync(`/models/${slot.id}.glb`))
+ downloads.forEach(download=>download.catch(()=>{}))
  async function loadAll(){
-  // Every file starts downloading now; they are prepared and compiled in
-  // order, one at a time, as each arrives.
-  const downloads=slots.map(slot=>loader.loadAsync(`/models/${slot.id}.glb`))
-  downloads.forEach(download=>download.catch(()=>{}))
   for(let i=0;i<slots.length&&!disposed;i++){
    const slot=slots[i]
    const model=carModels.find(m=>m.id===slot.id)!
@@ -440,8 +440,8 @@ export function createShowroom(mount:HTMLElement,{lite=false,light=false,onStatu
  Promise.race([studioJob,new Promise(done=>setTimeout(done,5000))]).then(()=>{
   studioReady=true
   if(!disposed)update(progress)
-  loadAll()
  })
+ loadAll()
  studioJob.then(()=>compiling.delete(studioJob))
 
  let width=0,height=0
