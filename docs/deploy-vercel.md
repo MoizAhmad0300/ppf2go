@@ -8,7 +8,7 @@ The site is a **static export** (`output: 'export'` in `next.config.mjs`). `npm 
 
 | Setting | Value |
 |---|---|
-| Framework preset | Next.js |
+| Framework preset | Other (set to `null` in `vercel.json`: the site is a static export, so Vercel serves `out/` as plain files) |
 | Build command | `npm run build` |
 | Output directory | `out` |
 | Install command | default (`npm install`) |
