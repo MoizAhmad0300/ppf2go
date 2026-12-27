@@ -210,8 +210,8 @@ const tint:Scene={id:'tint',effects:['glass'],model:'toyota-supra',paint:'#e9ebe
   return frame(tl,progress)
  }}
 
-const uv:Scene={id:'uv',effects:['glass'],model:'porsche-911-gt3',paint:'#b9bec5',
- vehicle:'Silver sports coupe',
+const uv:Scene={id:'uv',effects:['glass'],model:'lexus-lx700h',paint:'#b9bec5',
+ vehicle:'Silver SUV',
  action:'Clear UV film goes on each window in turn. It keeps the glass looking factory clear while it filters the ultraviolet light.',
  result:'UV light is filtered and the view through the glass stays clear.',
  steps:['Windshield','Right windows','Rear window','Left windows','UV filtered, view clear'],

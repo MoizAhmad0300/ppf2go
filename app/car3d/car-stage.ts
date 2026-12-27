@@ -23,12 +23,15 @@ export const carModels:readonly {id:CarModelId,name:string,paint:RegExp,hide:Reg
   // The grille cobra sits inside a larger mesh; cut it there only, not the grille behind.
   cut:[[-.0005,.0054,.0225,.0005,.0067,.0229]],cutOnly:/Coloured_Geo/,
   credit:'"2020 Ford Mustang Shelby GT500" by Ddiaz Design',source:'https://sketchfab.com/3d-models/2020-ford-mustang-shelby-gt500-5e864cfc33294b34b7a43c96646bc9f4'},
+ // CC BY-NC-SA 4.0: non-commercial terms; the site owner supplied it for use.
+ {id:'lexus-lx700h',name:'SUV',paint:/Car_?Paint1$/,hide:/Logo|chepai|logo_logo|WK_056/,front:1,
+  credit:'"2025 Lexus LX700h" by Ddiaz Design',source:'https://sketchfab.com/3d-models/2025-lexus-lx700h-1dd2df7c68e74ca3a3ea83fb6c4bd1a2'},
  {id:'chevrolet-silverado',name:'Pickup',paint:/^B4W_carpaint$/,hide:/chevlogo|logo4x|logobump|plates|badges|trunklogo|Door_Trunk_(aluminiumshiny|chrome|RST)/,front:1,
   cut:[[-.019,.094,.285,.019,.114,.298]],
   credit:'"2020 Chevrolet Silverado 1500 RST" by Ddiaz Design',source:'https://sketchfab.com/3d-models/2020-chevrolet-silverado-1500-rst-6a0be94fec824513bffe48df57d0b17a'},
 ]
 export type CarModel=typeof carModels[number]
-export type CarModelId='porsche-911-gt3'|'toyota-supra'|'honda-civic'|'chevrolet-silverado'|'ford-mustang-gt500'
+export type CarModelId='porsche-911-gt3'|'toyota-supra'|'honda-civic'|'chevrolet-silverado'|'ford-mustang-gt500'|'lexus-lx700h'
 
 export const finishes={Gloss:{roughness:.32,clearcoatRoughness:.02},Satin:{roughness:.55,clearcoatRoughness:.32}}
 export type Finish=keyof typeof finishes
