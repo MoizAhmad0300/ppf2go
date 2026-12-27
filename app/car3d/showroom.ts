@@ -389,14 +389,22 @@ export function createShowroom(mount:HTMLElement,{lite=false,light=false,onStatu
    const slot=slots[i]
    const model=carModels.find(m=>m.id===slot.id)!
    let gltf:GLTF
-   try{gltf=await loader.loadAsync(`/models/${model.id}.glb`)}catch{if(i===0)onStatus('The 3D model could not be loaded.');continue}
+   try{gltf=await loader.loadAsync(`/models/${model.id}.glb`)}catch(error){
+    console.warn('Showroom: could not load',model.id,error)
+    if(i===0)onStatus('The 3D model could not be loaded.')
+    continue
+   }
    if(disposed){dispose(gltf.scene);return}
    let group:THREE.Group
-   try{group=prepare(gltf,model,slot)}catch{dispose(gltf.scene);continue}
-   const job=renderer.compileAsync(group,camera,scene).catch(()=>{})
+   try{group=prepare(gltf,model,slot)}catch(error){console.warn('Showroom: could not prepare',model.id,error);dispose(gltf.scene);continue}
+   // Some GPUs never report a background compile as finished; after a few
+   // seconds the car goes in anyway and compiles on its first frame.
+   const job=renderer.compileAsync(group,camera,scene).catch(error=>console.warn('Showroom: compile failed',model.id,error))
    compiling.add(job)
-   await job
-   compiling.delete(job)
+   const slow=await Promise.race([job.then(()=>false),new Promise<boolean>(done=>setTimeout(()=>done(true),5000))])
+   if(slow)console.warn('Showroom: compile still running after 5s, adding',model.id)
+   else compiling.delete(job)
+   job.then(()=>compiling.delete(job))
    if(disposed){dispose(group);return}
    scene.add(group)
    cars[i]={slot,group,length:slot.length}
