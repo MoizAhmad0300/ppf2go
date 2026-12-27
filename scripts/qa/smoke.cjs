@@ -1,4 +1,4 @@
-﻿const {chromium}=require('playwright')
+const {chromium}=require('playwright')
 // Smoke test for the exported site served by `npm run preview` on port 3025.
 // Set NEXT_PUBLIC_WHATSAPP when building to also check the WhatsApp link.
 const whatsapp=(process.env.NEXT_PUBLIC_WHATSAPP||'').replace(/\D/g,'')
@@ -29,6 +29,8 @@ if(whatsapp){
  check(href.startsWith('https://wa.me/'+whatsapp+'?text='),width+'px: WhatsApp link uses the configured number')
 }else check(links===0,width+'px: no WhatsApp link without a number')
 check(errors.length===0,width+'px: no page errors '+errors.join(' | '))
+// Close it, so its 3D work does not slow the next size down.
+await p.close()
 }
 }finally{await b.close()}
 if(failures.length){console.log(failures.length+' check(s) failed');process.exit(1)}
