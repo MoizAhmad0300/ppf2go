@@ -1,0 +1,83 @@
+﻿.headerActions{display:flex;align-items:center;gap:12px}
+.themeToggle{
+ display:grid;place-items:center;flex:0 0 auto;width:40px;height:40px;border-radius:8px;
+ border:1px solid #8ca2c04d;background:#102036;color:#d7e8ff;
+}
+.themeToggle:hover{background:#193454}
+.themeToggle:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.themeToggle .themeMoon{display:none}
+@media(max-width:950px){.headerActions{margin-left:auto}}
+@media(max-width:700px){
+ .headerActions{gap:9px}
+ .themeToggle{width:36px;height:36px}
+}
+@media(max-width:365px){
+ header{gap:6px}
+ header .logo{width:104px}
+ header .btn{padding-inline:8px}
+ .headerActions{gap:7px}
+}
+
+:root[data-theme="light"]{
+ color-scheme:light;background:var(--light-bg);color:#14243a;
+ --blue:#0759d9;--story-ring:#7a9ecf9e;
+ /* Light mode uses soft greys instead of white. Controls stay white. */
+ --light-bg:#e7e9ec;--light-surface:#eff1f3;--light-glow:#f7f8f9;--light-line:#cfd5dc;
+}
+[data-theme="light"] header,[data-theme="light"] header.dark{background:var(--light-surface);border-color:var(--light-line)}
+[data-theme="light"] header .logo{filter:none;mix-blend-mode:multiply}
+[data-theme="light"] nav.open{background:var(--light-surface);border-bottom:1px solid var(--light-line)}
+[data-theme="light"] nav a{color:#3d4e63}
+[data-theme="light"] nav a:hover,[data-theme="light"] nav .active{color:#102d54}
+[data-theme="light"] .themeToggle{background:#edf4ff;border-color:#b8cce7;color:#184e99}
+[data-theme="light"] .themeToggle:hover{background:#dae9ff}
+[data-theme="light"] .themeToggle .themeMoon{display:block}
+[data-theme="light"] .themeToggle .themeSun{display:none}
+[data-theme="light"] .label{color:#204879}
+[data-theme="light"] p{color:#485c73}
+[data-theme="light"] .block{border-color:#dfe7f1}
+[data-theme="light"] .builder,[data-theme="light"] #faq{background:var(--light-bg)}
+[data-theme="light"] form,[data-theme="light"] details{border-color:#d3dfed}
+[data-theme="light"] input,[data-theme="light"] .options button{border-color:#becde0;background:#fff}
+[data-theme="light"] .options button:hover{border-color:#356fb9}
+[data-theme="light"] .options button[aria-pressed="true"]{background:#e7f0ff;color:#124482;border-color:#4585df}
+
+[data-theme="light"] .garage{background:radial-gradient(ellipse at 50% 54%,var(--light-glow),var(--light-bg) 75%)}
+[data-theme="light"] .garage:after{background:none}
+[data-theme="light"] .garage .tunnelBg{filter:invert(.74) sepia(.23);opacity:.30}
+[data-theme="light"] .garage .brandWall{filter:grayscale(1);mix-blend-mode:multiply}
+[data-theme="light"] .dais{
+ background:radial-gradient(ellipse,#e0e9f7 33%,#c9ddf5 67%,#8daacf 70%);
+ border-color:#7191ba;box-shadow:0 4px 0 #95a9c5,0 8px 22px #7094c47a;
+}
+[data-theme="light"] .garageInfo,[data-theme="light"] .enter{color:#1d3450}
+[data-theme="light"] .serviceOrbit,[data-theme="light"] .story{background:var(--light-bg)}
+[data-theme="light"] .orbitStage,[data-theme="light"] .stage{
+ background:radial-gradient(ellipse at 62% 51%,var(--light-glow),var(--light-bg) 69%);
+}
+[data-theme="light"] .orbitHeading a,[data-theme="light"] .more{color:#0756b8}
+[data-theme="light"] .orbitRing{
+ border-color:#81a5d3;box-shadow:0 0 22px #8db4e164,inset 0 0 25px #99bde243;
+}
+[data-theme="light"] .orbitControls button{background:#edf4ff;border-color:#9ab5d8;color:#164b8e}
+[data-theme="light"] .orbitControls button:hover{background:#dbe9fc}
+[data-theme="light"] .orbitCard{box-shadow:0 10px 24px #23466c38}
+[data-theme="light"] .demo{
+ background:radial-gradient(ellipse at 50% 72%,#cdd3da,#e2e5e9 60%,#f1f2f4 88%);
+ box-shadow:0 14px 38px #416f9d30,inset 0 0 26px #93b8e434;
+}
+[data-theme="light"] .storyCopy p,[data-theme="light"] .shot,[data-theme="light"] .strip a{color:#415970}
+[data-theme="light"] .strip a:hover,[data-theme="light"] .strip [aria-current]{color:#102c56}
+[data-theme="light"] .strip small{color:#4f6582}
+[data-theme="light"] .strip a:before{background:#b7c6db}
+[data-theme="light"] .strip a:after{background:var(--blue)}
+@media(max-width:760px){
+ [data-theme="light"] .stage{background:radial-gradient(ellipse at 50% 59%,var(--light-glow),var(--light-bg) 67%)}
+}
+
+[data-theme="light"] .orbitControls p{color:#415970}
+/* Hero copy sits over the dark road: a soft light wash behind it keeps it readable. */
+[data-theme="light"] .garageInfo::before{content:"";position:absolute;z-index:-1;pointer-events:none;
+ left:calc(-1*var(--side));right:calc(-1*var(--side));top:-70px;bottom:-14svh;
+ background:linear-gradient(to bottom,#e7e9ec00,#e7e9ecd9 42%,#e7e9ecf5)}
+[data-theme="light"] .garage .enter{z-index:3}

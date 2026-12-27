@@ -1,0 +1,19 @@
+﻿export const services = [
+ {id:"ppf",title:"Paint Protection Film",image:"clips/ppf",intro:"A transparent layer between your paint and the road.",body:"Choose front-end coverage for the panels that catch road debris, or cover the full body for more even protection. Clear gloss keeps the original look, satin softens reflections and colour film changes the finish.",care:"Film can reduce minor chips and scuffs. It won’t stop dents or repair existing scratches. Ask about paint correction before installation."},
+ {id:"ceramic",title:"Ceramic Coating",image:"water",intro:"A slick finish that makes routine washing easier.",body:"We prepare the paint, apply a thin coating and let it cure. Water beads up on the surface, helping dirt rinse away. Ask about compatible coatings for your film.",care:"A coating adds gloss but offers little protection from flying stones. Use a gentle wash and follow the installer’s curing guidance."},
+ {id:"detailing",title:"Car Detailing",image:"clips/detailing",intro:"A thorough reset for your interior and exterior.",body:"Choose an interior clean, exterior decontamination or both. We inspect surfaces, lift embedded dirt and clean areas that a quick wash often misses.",care:"Book detailing before film or coating. If scratches remain after cleaning, we can assess whether polishing will help."},
+ {id:"tint",title:"Glass Tinting",image:"tint",intro:"Choose a shade for privacy and a more comfortable cabin.",body:"Compare available shades and heat-control films. We clean the glass, cut each piece to fit and smooth out moisture around the edges.",care:"Ask us to confirm suitable shades for your location and how long to keep the windows closed after fitting."},
+ {id:"vinyl",title:"Vinyl Wrapping",image:"clips/vinyl",intro:"Change the colour of a panel or your entire car.",body:"Try a contrasting roof, accent panels or a full colour change. We inspect the paint and discuss gloss, satin and matte finishes before fitting.",care:"Vinyl is primarily cosmetic. For added chip resistance, ask about colour PPF instead."},
+ {id:"uv",title:"UV Tint",image:"clips/uv",intro:"Keep the cabin bright with clear or lightly shaded UV film.",body:"We check the existing glass, discuss visible light and UV filtering, and fit a film suited to your windows. A clear finish keeps the original look.",care:"Ask about the film specification, local requirements and curing time before using the windows."},
+ {id:"correction",title:"Paint Correction",image:"clips/correction",intro:"Reduce visible wash marks and restore clarity.",body:"We inspect the finish under directed light and test a small area before polishing. The condition of your clear coat determines how much correction is appropriate.",care:"Deep scratches may need paint repair. Choose film or coating after correction to help maintain the finish."}
+]
+export const panels = ["Bonnet","Front bumper","Headlights","Fenders","Mirrors","Doors","Rear panels"]
+export const questions = [
+ ["Can you install PPF at my home?","We need a clean, covered workspace with good lighting, enough room around the car and protection from wind and dust. Share your area and a photo of the space so we can check suitability."],
+ ["What does installation cost?","Your vehicle, panel selection, film finish and paint condition determine the quote. Build your package and share the request for an estimate."],
+ ["How long will it take?","A few panels take less time than a full wrap. We’ll confirm the time needed for preparation, installation and curing once we review your car."],
+ ["Can I book a service without PPF?","Yes. Choose “Other services” in the package builder and select detailing, tinting, coating, wrapping or paint correction."],
+ ["How do I look after the film?","Wait for the installer’s recommended curing period before washing. Use a gentle hand wash and avoid aiming a pressure washer at film edges."]
+]
+
+

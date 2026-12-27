@@ -1,0 +1,104 @@
+#home{height:520svh;position:relative}
+.garage{--travel:0;--look:0;position:sticky;top:0;height:100svh;min-height:580px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse 62% 45% at 50% 47%,#285187 0,#091929 65%,#02050a 100%)}
+.garage .tunnelBg{position:absolute;inset:0;width:100%;height:100%;mask-image:linear-gradient(#0001 6%,black 30%,black 65%,transparent 94%);pointer-events:none}
+.garage:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 63%,#020509aa 80%,#010306 100%);pointer-events:none}
+.backwall{font:400 min(20vw,30svh)/1 Anton;letter-spacing:-.022em;color:transparent;background:linear-gradient(#f3f8ff 4%,#9eafc8 50%,#3b5a83 90%);background-clip:text;position:absolute;top:17%;left:50%;transform:translateX(calc(-50% - var(--look)*3%)) scale(calc(1 + var(--travel)*.44));opacity:calc(1 - var(--travel)*1.4)}
+.shelby{position:absolute;width:min(64vw,99svh);top:54%;left:50%;transform:translate(-50%,-50%) scale(calc(1 + var(--travel)*.55));filter:drop-shadow(0 18px 12px #000a);-webkit-box-reflect:below -7% linear-gradient(transparent 66%,#0004)}
+.dais{position:absolute;top:69%;left:50%;width:min(83vw,128svh);height:22%;border-radius:50%;background:radial-gradient(ellipse,#020304 35%,#203044 69%,#55749a 70%);border:1px solid #8ab9ed;box-shadow:0 5px 0 #08121e,0 7px 3px #288aff,0 12px 30px #126ade6b;transform:translate(-50%,-50%) scale(calc(1 + var(--travel)*.63))}
+.garageInfo,.enter{position:absolute;z-index:2;display:flex;align-items:center}
+.garageInfo{left:var(--side);right:var(--side);bottom:7%;justify-content:space-between}
+.garageInfo h2{font-size:clamp(34px,4vw,70px);margin:16px 0 0}
+.enter{bottom:3%;left:50%;transform:translateX(-50%);font:600 10px "Inter Variable";letter-spacing:.19em;text-transform:uppercase;gap:10px;white-space:nowrap}
+.enter svg{color:#56a2ff}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .garageInfo{bottom:10%;flex-direction:column;gap:24px;text-align:center}
+ .garageInfo .label{justify-content:center;font-size:9px}
+ .garageInfo h2{font-size:8vw}
+ .backwall{font-size:25vw;top:24%}
+ .shelby{width:93vw;top:45%}
+ .dais{width:106vw;height:11%;top:calc(45% + 14vw)}
+ .garageInfo .btn{min-height:45px}
+}
+@media(prefers-reduced-motion:reduce){#home{height:auto}}
+
+@media(min-width:761px){
+header{height:72px}.logo{width:142px}nav{font-size:13px}header .btn,.garageInfo .btn{min-height:39px;font-size:13px;padding:0 16px}
+.block{padding:5vw var(--side)}.block h2{font-size:clamp(36px,3.8vw,66px);margin-bottom:32px}
+.garage .backwall{font-size:min(14vw,21svh);top:21%}
+.garage .shelby{width:min(52vw,80svh);top:52%;transform:translate(-50%,-50%) scale(calc(1 + var(--travel)*.18))}
+.garage .dais{width:min(69vw,107svh);top:64%;height:18%;transform:translate(-50%,-50%) scale(calc(1 + var(--travel)*.19))}
+.garageInfo h2{font-size:clamp(28px,3vw,48px);margin-top:12px}
+.garageInfo .label{font-size:9px}
+.garage .tunnelBg{opacity:.58}
+}
+.garage .brandWall{
+ width:min(59vw,94svh);height:auto;top:18%;
+ filter:grayscale(1) invert(1);
+ mix-blend-mode:screen;
+ background:none;opacity:clamp(0,.39 - var(--travel)*.52,.39);
+}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .garage .brandWall{width:min(85vw,570px);top:23%}
+}
+
+/* Opening sequence: logo intro, then the car drifts down the tunnel.
+   --intro, --reveal, --tunnel and --drift are set from scroll in garage.tsx. */
+.garage{--intro:1;--reveal:1;--tunnel:0;--drift:0}
+html.introActive{--intro:0}
+html.introActive .garage{--intro:0;--reveal:0}
+.garage .shelby{
+ transform:translate(calc(-50% + var(--drift)*9vw),calc(-50% - var(--tunnel)*16svh + (1 - var(--reveal))*6svh))
+  rotate(calc(var(--drift)*-5deg)) scale(calc((1 - var(--tunnel)*.8)*(.94 + var(--reveal)*.06)));
+ opacity:calc(var(--reveal)*(1 - max(0,var(--tunnel) - .8)*5));
+ will-change:transform,opacity
+}
+.garage .dais{
+ transform:translate(-50%,-50%) scale(calc((.9 + var(--reveal)*.1)*(1 - var(--tunnel)*.35)));
+ opacity:clamp(0,calc(var(--reveal)*(1 - var(--tunnel)*1.7)),1)
+}
+.garageInfo{opacity:clamp(0,calc(var(--reveal) - var(--tunnel)*6),1);transform:translateY(calc((1 - var(--reveal))*32px))}
+.garage .brandWall{display:none}
+/* Light rushing past: thin rays from the tunnel's far end. */
+.speedLines{position:absolute;inset:-20%;pointer-events:none;
+ background:repeating-conic-gradient(from 0deg at 50% 43%,#6fb2ff00 0deg 2.6deg,#8cc2ff55 2.9deg 3.1deg,#6fb2ff00 3.4deg 6.1deg);
+ -webkit-mask-image:radial-gradient(circle at 50% 43%,transparent 9%,#000 46%);mask-image:radial-gradient(circle at 50% 43%,transparent 9%,#000 46%);
+ opacity:calc(var(--tunnel)*(1 - var(--tunnel))*3.4);transform:scale(calc(1 + var(--tunnel)*.7))}
+.tunnelGlow{position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(circle at 50% 40%,#5aa2ff80,#1d5cff24 14%,transparent 34%);
+ opacity:calc(var(--tunnel)*1.1)}
+.introVeil{position:absolute;inset:0;z-index:4;pointer-events:none;
+ background:radial-gradient(ellipse 70% 55% at 50% 44%,#0f2948,#03070d 72%);
+ opacity:clamp(0,calc(1 - var(--intro)*1.3),1)}
+.introVeil p{position:absolute;left:0;right:0;top:calc(44% + min(10vw,105px));text-align:center;margin:0;
+ font:600 11px "Inter Variable";letter-spacing:.32em;text-transform:uppercase;color:#9cc4ff;
+ opacity:clamp(0,calc(1 - var(--intro)*3),1)}
+.enter{z-index:5}
+.introLogo{position:fixed;top:0;left:0;z-index:12;visibility:hidden;pointer-events:none;height:auto;
+ transform-origin:50% 50%;filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen;will-change:transform}
+html.introActive .introLogo{visibility:visible;width:min(40vw,420px);transform:translate(calc(50vw - 50%),44vh) translateY(-50%)}
+html.introActive header .logo{visibility:hidden}
+html.introActive header,html.introActive header.dark{background:none;border-color:transparent}
+html.introActive header nav,html.introActive .headerActions{opacity:clamp(0,calc((var(--intro) - .55)*2.3),1)}
+html.introActive .toTop{display:none}
+[data-theme="light"] .introVeil{background:radial-gradient(ellipse 70% 55% at 50% 44%,#ffffff,#dfe5ec 72%)}
+[data-theme="light"] .introVeil p{color:#28507f}
+[data-theme="light"] .introLogo{filter:none;mix-blend-mode:multiply}
+[data-theme="light"] .speedLines{filter:invert(.6)}
+@media(prefers-reduced-motion:reduce){.speedLines,.tunnelGlow,.introVeil,.introLogo{display:none}}
+
+/* The 3D car over the tunnel (garage.tsx). */
+.heroCar{position:absolute;inset:0;z-index:1;opacity:calc(var(--reveal)*var(--carOpacity,1));
+ transform:translateY(calc((1 - var(--reveal))*5svh))}
+.heroCar canvas{display:block;width:100%;height:100%}
+/* Phones see the showroom floor end near the bottom: fade it into the page. */
+@media (max-width:760px){.heroCar{-webkit-mask-image:linear-gradient(#000 55%,transparent 86%);mask-image:linear-gradient(#000 55%,transparent 86%)}}
+.garage .shelby{z-index:1}
+
+.soundToggle{position:absolute;z-index:5;right:var(--side);top:calc(84px + 2svh);display:flex;align-items:center;gap:8px;
+ height:34px;padding:0 13px;border-radius:17px;border:1px solid #ffffff2e;background:#06101cb3;color:#cfe2ff;
+ font:600 10px "Inter Variable";letter-spacing:.14em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px);
+ opacity:var(--reveal)}
+.soundToggle[aria-pressed=true]{border-color:#3d8bff;color:white}
+.soundToggle:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media(max-width:760px){.soundToggle{top:86px;height:30px;padding:0 11px}}
+[data-theme="light"] .soundToggle{background:#ffffffcc;color:#1d3450;border-color:#1d345033}

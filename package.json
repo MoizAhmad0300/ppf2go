@@ -1,0 +1,43 @@
+{
+  "name": "ppf2go",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node scripts/build/brand.cjs && next dev --webpack",
+    "build": "node scripts/build/brand.cjs && next build --webpack",
+    "build:production": "node scripts/build/verify-media-cdn.cjs && npm run build",
+    "media:check": "node scripts/media/media-4k.cjs check",
+    "media:prepare": "node scripts/media/media-4k.cjs prepare",
+    "render": "node scripts/studio/render.cjs",
+    "films": "node scripts/studio/studio.cjs",
+    "preview": "node scripts/qa/serve-preview.cjs",
+    "test:smoke": "node scripts/qa/smoke.cjs",
+    "test:qa": "node scripts/qa/test-qa.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.0",
+    "@fontsource/anton": "^6.0.0",
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/three": "^0.180.0",
+    "lucide-react": "^1.66.0",
+    "next": "^16.5.3",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "tailwindcss": "^4.3.3",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@ffmpeg-installer/win32-x64": "^4.1.0",
+    "@gltf-transform/cli": "^4.5.1",
+    "@napi-rs/canvas": "^1.2.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "playwright": "^1.62.1",
+    "sharp": "^0.35.5",
+    "typescript": "^5.9.3"
+  }
+}

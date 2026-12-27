@@ -1,0 +1,34 @@
+node_modules/
+incomplete-install/
+.next/
+out/
+*.log
+*.tsbuildinfo
+test-*.jpg
+.env*
+!.env.example
+
+/BRAND ASSETS/
+*.pdf
+!/public/brand/catalogue.pdf
+incomplete-install*/
+deps/
+node-compile-cache/
+test-*.jpg
+/art/studio/ppf*
+/studio-render-*/
+/media-masters/
+/media-package/
+/media-test/
+/out-native-test/
+
+# Local-only folders
+/_trash/
+/qa-output/
+/archive/
+
+# Original downloaded 3D models (large); optimised copies go to public/models
+/assets/models/raw/
+
+# Source renders (local only; the site uses the exported copies in public/)
+/art/

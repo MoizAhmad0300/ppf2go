@@ -1,0 +1,92 @@
+﻿.story{height:390svh;position:relative;background:#04080e}
+.stage{height:100svh;position:sticky;top:0;overflow:hidden;display:grid;align-items:center;grid-template-columns:30% 70%;padding:8svh var(--side) 15svh;background:radial-gradient(ellipse 46% 52% at 68% 45%,#122946,#04080e)}
+.storyCopy{max-width:320px;z-index:1}
+.storyCopy h2{font-size:clamp(34px,min(4vw,7svh),64px);line-height:1.1;margin:20px 0}
+.storyCopy p{color:#bcc5d1;font-size:clamp(13px,1.05vw,16px);line-height:1.6}
+.storyCopy .label{font-size:10px;letter-spacing:.12em}
+.more,.shot,.shot a,.strip a{display:flex;align-items:center;gap:9px}
+.more{margin-top:24px;color:#70afff;font-size:14px;font-weight:600;width:max-content}
+.storyFoot{position:absolute;bottom:4svh;left:var(--side);right:var(--side)}
+.shot{font-size:12px;margin-bottom:2svh;color:#adb8ca}
+.shot svg{color:#6ca9ff}
+.shot a{margin-left:auto}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:12px}
+.strip a{position:relative;padding:13px 0 5px;font-weight:500;font-size:13px;color:#a0adbc}
+.strip a:before,.strip a:after{content:'';position:absolute;inset:0 0 auto;height:2px;background:#ffffff35}
+.strip a:after{display:none;background:var(--blue);transform-origin:left}
+.strip [aria-current]:after{display:block;transform:scaleX(var(--played,.04));will-change:transform}
+.strip a:hover,.strip [aria-current]{color:#fff}
+.strip small{color:#8993a5}
+.strip [aria-current] small,.strip a:hover small{color:#499aff}
+@media(max-width:1000px){.strip small{display:none}.strip{padding-right:32px}.strip a{font-size:11px}}
+@media(max-width:760px){
+.stage{grid-template-columns:100%;grid-template-rows:auto 1fr;padding:calc(66px + 3svh) 0 118px;background:radial-gradient(ellipse 80% 40% at 50% 54%,#20344a,#04080e)}
+.storyCopy{padding:0 var(--side);max-width:none}
+.storyCopy h2{font-size:clamp(25px,7vw,38px);margin:10px 0}
+.storyCopy p{font-size:13px}
+.more{margin-top:10px;font-size:12px}
+.storyFoot{bottom:10px}
+.shot{font-size:11px;gap:6px;margin-bottom:11px}
+.strip{gap:5px 8px;grid-template-columns:repeat(4,1fr);padding:0}
+.strip a{padding:8px 0 5px;justify-content:center}
+}
+@media(max-height:520px){
+.stage{display:grid;grid-template-columns:32% 68%;grid-template-rows:1fr;padding:65px var(--side) 55px}
+.storyCopy{padding:0}.storyCopy h2{font-size:24px;margin:8px 0}.storyCopy p,.shot{display:none}
+.strip{grid-template-columns:repeat(7,1fr);padding-right:35px}
+.storyFoot{bottom:9px}
+}
+
+
+.storyCopy p{min-height:4.8em}
+.demo{
+ position:relative;isolation:isolate;justify-self:center;
+ width:min(64%,55svh,585px);aspect-ratio:1;
+ border-radius:50%;background:radial-gradient(ellipse at 50% 75%,#417fc6,#0e284b 46%,#05101d 79%);
+ box-shadow:0 0 65px #006aff21,inset 0 0 30px #438dff33,0 32px 40px -25px #000;
+}
+.demo:before{
+ content:"";position:absolute;inset:-6px;border-radius:50%;
+ border:1px solid var(--story-ring,#589bfd61);
+}
+
+.serviceSequence,.sequencePoster{position:absolute;inset:0;width:100%;height:100%}
+.serviceSequence,.sequencePoster{left:50%;right:auto;width:146.154%;max-width:none;transform:translateX(-50%)}
+.sequencePoster{object-fit:contain;pointer-events:none}
+.serviceSequence[data-frame] + .sequencePoster{visibility:hidden}
+@media(max-width:760px) and (min-height:521px){
+ .stage{display:flex;flex-direction:column;gap:3svh;justify-content:center;padding:72px 0 110px;background:radial-gradient(ellipse at 50% 57%,#132a49,#04080e 67%)}
+ .demo{width:min(63vw,39svh);flex:none}
+ .storyCopy{width:100%}
+ .storyCopy p{min-height:3.2em;max-width:46ch}
+}
+@media(max-width:670px){footer{gap:16px;flex-wrap:wrap;padding-block:18px}}
+.serviceSequence[data-rendition]{object-fit:contain}
+.sequenceStatus{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px;font-size:13px;color:inherit}
+
+
+/* PPF chapter in 3D: the car fills the stage and the copy moves aside as
+   --focus goes from 0 to 1 (set from the scroll position). */
+.story3d .stage{background:radial-gradient(ellipse 58% 56% at 58% 52%,#132b4a,#060c16 64%,#04080e)}
+.car3d{position:absolute;inset:0;z-index:0}
+.car3dCanvas{position:absolute;inset:0}
+.car3dPoster{position:absolute;inset:10% 5% 18% 35%;width:60%;height:auto;object-fit:contain;margin:auto}
+.story3d .storyCopy{position:relative;z-index:1;will-change:transform,opacity;
+ transform:translateX(calc(var(--focus,0) * -115%));opacity:calc(1 - var(--focus,0) * .92)}
+.story3d .storyFoot{z-index:1}
+.filmStep{position:absolute;top:calc(66px + 5svh);left:50%;transform:translateX(-50%);z-index:1;
+ display:flex;align-items:center;gap:12px;padding:10px 18px;border-radius:999px;
+ background:#07111fcc;border:1px solid #3d8bff66;box-shadow:0 0 24px #1d5cff33;
+ font-size:14px;font-weight:600;white-space:nowrap;backdrop-filter:blur(6px)}
+.filmStep small{color:#6ca9ff;font-size:11px;letter-spacing:.12em}
+@media(max-width:760px){
+ /* The copy stays on top and the car gets the space below it. */
+ .story3d .stage{justify-content:flex-start}
+ .story3d .storyCopy{transform:translateY(calc(var(--focus,0) * -24px));opacity:calc(1 - var(--focus,0) * .55)}
+ .car3d{inset:auto 0 100px;height:min(56svh,520px)}
+ .car3dPoster{inset:10% 5%;width:90%}
+ .filmStep{top:6px;font-size:12px;padding:8px 14px}
+}
+[data-theme="light"] .story3d .stage{background:radial-gradient(ellipse 58% 56% at 58% 52%,var(--light-glow),var(--light-bg) 64%)}
+[data-theme="light"] .filmStep{background:#ffffffd9;color:#0d2440}
+@media(prefers-reduced-motion:reduce){.story3d .storyCopy{transition:none}}

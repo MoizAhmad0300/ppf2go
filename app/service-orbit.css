@@ -1,0 +1,62 @@
+﻿.serviceOrbit{position:relative;height:230svh;background:#050a12}
+.orbitStage{
+ position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ padding:76px var(--side) 26px;
+ background:radial-gradient(ellipse at 50% 59%,#132c4b 0%,#070e1a 47%,#050a12 76%);
+}
+.orbitHeading{display:flex;align-items:baseline;justify-content:space-between;width:min(100%,1280px);gap:18px}
+.orbitHeading h2{margin:0;font-size:clamp(32px,4.5vw,64px)}
+.orbitHeading a{display:flex;align-items:center;gap:6px;color:#a4ccff;font-size:13px;white-space:nowrap}
+.orbitTrack{position:relative;isolation:isolate;width:min(100%,1280px);height:clamp(320px,64svh,640px);touch-action:pan-y}
+.orbitRing{
+ position:absolute;left:5%;width:90%;top:23%;height:50%;border:1px solid #3979bd;
+ border-radius:50%;box-shadow:0 0 30px #2176ef40,inset 0 0 30px #2176ef29;
+}
+.orbitSlot{
+ position:absolute;inset:0;pointer-events:none;
+ transform:translateX(calc(var(--orbit-x)*var(--orbit-radius,43%)));
+}
+.orbitCard{
+ position:absolute;pointer-events:auto;left:50%;top:var(--orbit-y);display:block;
+ width:clamp(170px,min(26vw,46svh),460px);aspect-ratio:1;
+ transform:translate(-50%,-50%) scale(var(--orbit-scale));
+ filter:brightness(var(--orbit-light));color:#fff;
+ overflow:hidden;border-radius:12px;border:1px solid #76b5fe73;background:#081320;
+ box-shadow:0 13px 27px #0008;transition:box-shadow .18s,border-color .18s;
+}
+.orbitCard:is(:hover,:focus-visible){border-color:#98ceff;box-shadow:0 0 0 2px #71b5ff,0 13px 27px #0008;filter:none}
+.orbitSlot:focus-within{z-index:101!important}
+.orbitCard img{width:100%;height:100%;object-fit:cover}
+.orbitCard span{
+ position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;gap:5px;
+ min-height:54px;padding:14px 18px;background:#071121f5;
+ font-size:clamp(14px,1.45vw,22px);font-weight:700;line-height:1.15;
+}
+.orbitCard svg{flex:none;color:#8bc3ff}
+.orbitControls{display:flex;align-items:center;gap:15px;margin-top:12px}
+.orbitControls p{color:#aab8ca;font-size:12px}
+.orbitControls button{
+ display:grid;place-items:center;width:40px;height:40px;border-radius:50%;cursor:pointer;
+ color:#d3e8ff;background:#0c1d34;border:1px solid #4882bf;
+}
+.orbitControls button:is(:hover,:focus-visible){background:#19447a}
+@media(max-width:600px){
+ .orbitHeading{align-items:center}
+ .orbitHeading a{font-size:12px}
+ .orbitTrack{--orbit-radius:32%;width:100%;height:46svh}
+ .orbitCard{width:clamp(128px,37vw,172px)}
+ .orbitCard span{padding:8px 9px}
+}
+@media(max-height:520px){
+ .orbitStage{padding-top:60px;padding-bottom:9px}
+ .orbitHeading h2{font-size:27px}
+ .orbitTrack{height:43svh;min-height:135px}
+ .orbitCard{width:clamp(82px,25vh,128px)}
+ .orbitControls{margin-top:0}
+ .orbitControls button{width:33px;height:33px}
+}
+@media(prefers-reduced-motion:reduce){
+ .serviceOrbit{height:auto}
+ .orbitStage{position:relative;height:auto;min-height:75svh}
+}
