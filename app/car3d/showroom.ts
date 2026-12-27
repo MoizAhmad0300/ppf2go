@@ -1,7 +1,7 @@
 import * as THREE from 'three'
-import {GLTFLoader,type GLTF} from 'three/examples/jsm/loaders/GLTFLoader.js'
-import {DRACOLoader} from 'three/examples/jsm/loaders/DRACOLoader.js'
+import {loadModel} from './model-cache'
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js'
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {carModels,type CarModelId,type CarModel,studioEnvironment,contactShadow,dispose,buildRoad,cutBoxes,RAMP} from './car-stage'
 
 // The hero's studio: the brand name across the back of a dark showroom with a
@@ -149,6 +149,53 @@ function wheelAt(m:{x:number,z:number,y:number,yaw:number},side:number,along:num
 }
 
 export type Showroom=ReturnType<typeof createShowroom>
+
+// A car model arrives as hundreds of small meshes (the GT3 has 1630), and a
+// phone draws each one separately. Joining every mesh that shares a material
+// leaves a few dozen draws per car.
+function mergeByMaterial(root:THREE.Object3D){
+ root.updateMatrixWorld(true)
+ const toRoot=root.matrixWorld.clone().invert()
+ const byMaterial=new Map<THREE.Material,THREE.Mesh[]>()
+ root.traverse(object=>{
+  const mesh=object as THREE.Mesh
+  if(!mesh.isMesh||!mesh.visible||Array.isArray(mesh.material)||mesh.geometry.morphAttributes.position)return
+  const list=byMaterial.get(mesh.material)??[]
+  list.push(mesh)
+  byMaterial.set(mesh.material,list)
+ })
+ for(const [material,meshes] of byMaterial){
+  if(meshes.length<2)continue
+  const parts=meshes.map(mesh=>{
+   const geometry=mesh.geometry.clone()
+   const matrix=toRoot.clone().multiply(mesh.matrixWorld)
+   geometry.applyMatrix4(matrix)
+   // A mirrored mesh turns its triangles inside out once baked in.
+   if(matrix.determinant()<0){
+    if(!geometry.index)geometry.setIndex([...Array(geometry.attributes.position.count).keys()])
+    const index=geometry.index!
+    for(let i=0;i<index.count;i+=3){const b=index.getX(i+1);index.setX(i+1,index.getX(i+2));index.setX(i+2,b)}
+   }
+   return geometry
+  })
+  // Keep only the attributes every part has, and index all or none.
+  const names=Object.keys(parts[0].attributes).filter(name=>parts.every(part=>part.attributes[name]&&part.attributes[name].itemSize===parts[0].attributes[name].itemSize))
+  if(!names.includes('position'))continue
+  const indexed=parts.every(part=>part.index)
+  const ready=parts.map(part=>{
+   const flat=indexed?part:part.index?part.toNonIndexed():part
+   for(const name of Object.keys(flat.attributes))if(!names.includes(name))flat.deleteAttribute(name)
+   flat.morphAttributes={}
+   return flat
+  })
+  const merged=mergeGeometries(ready,false)
+  ready.forEach(part=>part.dispose());parts.forEach(part=>part.dispose())
+  if(!merged)continue
+  const joined=new THREE.Mesh(merged,material)
+  root.add(joined)
+  for(const mesh of meshes){mesh.removeFromParent();mesh.geometry.dispose()}
+ }
+}
 
 export function createShowroom(mount:HTMLElement,{lite=false,light=false,onStatus=(_:string)=>{},onReady=()=>{}}={}){
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})
@@ -327,8 +374,6 @@ export function createShowroom(mount:HTMLElement,{lite=false,light=false,onStatu
   skidTexture.needsUpdate=true
  }
 
- const draco=new DRACOLoader().setDecoderPath('/draco/')
- const loader=new GLTFLoader().setDRACOLoader(draco)
  const slots=lite?phoneRow:desktopRow
  type Car={slot:Slot,group:THREE.Group,length:number}
  const cars:(Car|null)[]=slots.map(()=>null)
@@ -352,8 +397,7 @@ export function createShowroom(mount:HTMLElement,{lite=false,light=false,onStatu
   return Promise.all(jobs)
  }
 
- function prepare(gltf:GLTF,model:CarModel,slot:Slot){
-  const root=gltf.scene
+ function prepare(root:THREE.Group,model:CarModel,slot:Slot){
   root.updateMatrixWorld(true)
   const paint=new THREE.MeshPhysicalMaterial({color:slot.color,roughness:.3,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.5,
    metalness:new THREE.Color(slot.color).getHSL({h:0,s:0,l:0}).l>.45?.12:.6})
@@ -373,6 +417,7 @@ export function createShowroom(mount:HTMLElement,{lite=false,light=false,onStatu
    swaps.set(material,swap)
    mesh.material=swap
   })
+  mergeByMaterial(root)
   // Stand it on the floor, nose toward +z, at its real length.
   let box=new THREE.Box3().setFromObject(root)
   let size=box.getSize(new THREE.Vector3())
@@ -401,21 +446,21 @@ export function createShowroom(mount:HTMLElement,{lite=false,light=false,onStatu
  let progress=0
  // Every file starts downloading now; they are prepared and compiled in
  // order, one at a time, as each arrives.
- const downloads=slots.map(slot=>loader.loadAsync(`/models/${slot.id}.glb`))
+ const downloads=slots.map(slot=>loadModel(slot.id))
  downloads.forEach(download=>download.catch(()=>{}))
  async function loadAll(){
   for(let i=0;i<slots.length&&!disposed;i++){
    const slot=slots[i]
    const model=carModels.find(m=>m.id===slot.id)!
-   let gltf:GLTF
+   let gltf:THREE.Group
    try{gltf=await downloads[i]}catch(error){
     console.warn('Showroom: could not load',model.id,error)
     if(i===0)onStatus('The 3D model could not be loaded.')
     continue
    }
-   if(disposed){dispose(gltf.scene);downloads.slice(i+1).forEach(d=>d.then(g=>dispose(g.scene),()=>{}));return}
+   if(disposed){dispose(gltf);downloads.slice(i+1).forEach(d=>d.then(g=>dispose(g),()=>{}));return}
    let group:THREE.Group
-   try{group=prepare(gltf,model,slot)}catch(error){console.warn('Showroom: could not prepare',model.id,error);dispose(gltf.scene);continue}
+   try{group=prepare(gltf,model,slot)}catch(error){console.warn('Showroom: could not prepare',model.id,error);dispose(gltf);continue}
    // Some GPUs never report a background compile as finished; after a few
    // seconds the car goes in anyway and compiles on its first frame.
    const job=compileFor(group,scene).catch(error=>console.warn('Showroom: compile failed',model.id,error))
@@ -501,7 +546,7 @@ export function createShowroom(mount:HTMLElement,{lite=false,light=false,onStatu
  function render(){if(!disposed&&width&&studioReady)renderer.render(scene,camera)}
 
  function teardown(){
-  draco.dispose();pmrem.dispose();mirror?.dispose();scene.environment?.dispose()
+  pmrem.dispose();mirror?.dispose();scene.environment?.dispose()
   dispose(scene)
   renderer.dispose()
  }

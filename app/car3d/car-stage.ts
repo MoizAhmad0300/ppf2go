@@ -1,6 +1,5 @@
 import * as THREE from 'three'
-import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
-import {DRACOLoader} from 'three/examples/jsm/loaders/DRACOLoader.js'
+import {loadModel} from './model-cache'
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js'
 import {createTools,Spray,type Tool,type ToolName} from './tools'
 
@@ -108,7 +107,8 @@ export function dispose(object:THREE.Object3D,keep:THREE.Material[]=[]){
   const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material]
   for(const material of materials){
    if(keep.includes(material))continue
-   for(const value of Object.values(material))if(value instanceof THREE.Texture)value.dispose()
+   // Textures of cached models are shared with other copies; they stay.
+   for(const value of Object.values(material))if(value instanceof THREE.Texture&&!value.userData.shared)value.dispose()
    material.dispose()
   }
  })
@@ -482,8 +482,6 @@ export function createCarStage(mount:HTMLElement,{mirror:useMirror=true,lite=fal
  }
  for(const spray of Object.values(sprays))turntable.add(spray.points)
 
- const draco=new DRACOLoader().setDecoderPath('/draco/')
- const loader=new GLTFLoader().setDRACOLoader(draco)
  let disposed=false,compiled=false,car:THREE.Object3D|null=null,request=0
  // A shader compile in progress. three.js polls its programs until they are
  // ready, so nothing may be disposed until it has finished.
@@ -498,9 +496,8 @@ export function createCarStage(mount:HTMLElement,{mirror:useMirror=true,lite=fal
  function load(model:CarModel){
   const ticket=++request
   onStatus('Loading the 3D model…')
-  loader.load(`/models/${model.id}.glb`,gltf=>{
-   if(disposed||ticket!==request){dispose(gltf.scene);return}
-   const next=gltf.scene
+  loadModel(model.id).then(next=>{
+   if(disposed||ticket!==request){dispose(next);return}
    let normalMap:THREE.Texture|null=null
    const lite=new Map<THREE.Material,THREE.Material>()
    const paint:THREE.Mesh[]=[],glass:THREE.Mesh[]=[],cabin:THREE.Mesh[]=[]
@@ -581,9 +578,21 @@ export function createCarStage(mount:HTMLElement,{mirror:useMirror=true,lite=fal
     compiled=true
     onStatus('');render();onReady()
    }
-   const job:Promise<void>=renderer.compileAsync(scene,camera).then(ready,ready).then(()=>{if(compiling===job)compiling=null})
+   // On wide screens the mirror draws the scene again into its own texture
+   // with other shader variants; compile those too, or the first frames
+   // stall the page while they link.
+   const jobs=[renderer.compileAsync(scene,camera)]
+   if(mirror){
+    const was=renderer.getRenderTarget()
+    renderer.setRenderTarget(mirror.getRenderTarget())
+    mirror.visible=false
+    jobs.push(renderer.compileAsync(scene,camera))
+    mirror.visible=true
+    renderer.setRenderTarget(was)
+   }
+   const job:Promise<void>=Promise.all(jobs).then(ready,ready).then(()=>{if(compiling===job)compiling=null})
    compiling=job
-  },undefined,()=>{if(ticket===request)onStatus('The 3D model could not be loaded.')})
+  },()=>{if(ticket===request)onStatus('The 3D model could not be loaded.')})
  }
 
  // Tool paths: rays cast at the car from outside (or, in the cabin, from
@@ -753,7 +762,7 @@ export function createCarStage(mount:HTMLElement,{mirror:useMirror=true,lite=fal
   },
  }
  function teardown(){
-   draco.dispose();environment.dispose();mirror?.dispose();scene.environment?.dispose()
+   environment.dispose();mirror?.dispose();scene.environment?.dispose()
    scene.traverse(object=>{
     const mesh=object as THREE.Mesh
     mesh.geometry?.dispose()

@@ -163,7 +163,9 @@ export default function Garage(){
   function aim(e:PointerEvent){if(e.pointerType==='mouse'&&!reduce.matches){pointer=e.clientX/innerWidth-.5;schedule()}}
   const watcher=new IntersectionObserver(([entry])=>{
    near=entry.isIntersecting
-   if(near){loadRoom();schedule()}else releaseRoom()
+   // Once built, the showroom stays for the visit: scrolling back up shows
+   // it at once. It only draws while the hero is on screen.
+   if(near){loadRoom();schedule()}
   },{rootMargin:'50% 0px'})
   watcher.observe(root)
   resize()
