@@ -19,9 +19,12 @@ function source(id:string){
  let entry=decoded.get(id)
  if(!entry){
   entry=loader.loadAsync(`/models/${id}.glb`)
-  decoded.set(id,entry)
   entry.catch(()=>decoded.delete(id))
- }
+ }else decoded.delete(id)
+ // Most recently used last. Phones keep two decoded models; a dropped one
+ // comes back from the browser's file cache and is decoded again.
+ decoded.set(id,entry)
+ if(innerWidth<=760)for(const old of [...decoded.keys()].slice(0,-2))decoded.delete(old)
  return entry
 }
 

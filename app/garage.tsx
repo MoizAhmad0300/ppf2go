@@ -73,10 +73,11 @@ export default function Garage(){
   }
 
   // The 3D showroom, built while the hero is near the screen and released after.
-  let room:Showroom|null=null,loading=false,disposed=false,roomReady=false
+  let room:Showroom|null=null,loading=false,disposed=false,roomReady=false,failures=0
+  const phone=innerWidth<=760
   const isLight=()=>html.dataset.theme==='light'
   function loadRoom(){
-   if(room||loading)return
+   if(room||loading||failures>2)return
    loading=true
    import('./car3d/showroom').then(({createShowroom})=>{
     loading=false
@@ -84,11 +85,15 @@ export default function Garage(){
     try{
      room=createShowroom(carMount.current!,{lite:innerWidth<=760,light:isLight(),
       onReady:()=>{roomReady=true;setReady(true);lastProgress=-1;schedule()},
-      onStatus:text=>{if(/could not|ran out/.test(text))setFallback(true)}})
+      onStatus:text=>{
+       if(/ran out/.test(text)){failures++;releaseRoom()}
+       else if(/could not/.test(text))setFallback(true)
+      }})
     }catch{setFallback(true)}
    }).catch(()=>{loading=false;setFallback(true)})
   }
-  function releaseRoom(){room?.dispose();room=null;roomReady=false}
+  // The still picture shows again until a new showroom is ready.
+  function releaseRoom(){room?.dispose();room=null;roomReady=false;if(!disposed)setReady(false)}
   function placeCars(p:number){
    if(!room||!roomReady)return
    const engine=room.update(p)
@@ -163,10 +168,10 @@ export default function Garage(){
   function aim(e:PointerEvent){if(e.pointerType==='mouse'&&!reduce.matches){pointer=e.clientX/innerWidth-.5;schedule()}}
   const watcher=new IntersectionObserver(([entry])=>{
    near=entry.isIntersecting
-   // Once built, the showroom stays for the visit: scrolling back up shows
-   // it at once. It only draws while the hero is on screen.
-   if(near){loadRoom();schedule()}
-  },{rootMargin:'50% 0px'})
+   // Computers keep the showroom for the visit. Phones free its memory once
+   // the hero is off screen, so the service views do not run out.
+   if(near){loadRoom();schedule()}else if(phone)releaseRoom()
+  },{rootMargin:phone?'5% 0px':'50% 0px'})
   watcher.observe(root)
   resize()
   window.addEventListener('scroll',schedule,{passive:true})

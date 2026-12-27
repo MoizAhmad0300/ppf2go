@@ -115,7 +115,7 @@ export default function ServiceOrbit(){
      } as CSSProperties
      return <div className="orbitSlot" key={service.id} style={style}>
       <a className="orbitCard" href={'#'+service.id}
-       onPointerEnter={()=>warmService(service.id)} onFocus={()=>warmService(service.id)}
+       onPointerEnter={event=>{if(event.pointerType!=='touch')warmService(service.id)}} onFocus={()=>warmService(service.id)}
        onClick={event=>{if(swipe.current){event.preventDefault();swipe.current=false}}}>
        <img src={service.id==='vinyl'?'/studio/wrap-preview.webp':'/studio/'+service.id+'.jpg'} loading="lazy" alt=""/>
        <span>{service.title}<ArrowUpRight size={17} aria-hidden="true"/></span>

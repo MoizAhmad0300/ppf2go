@@ -213,7 +213,7 @@ export type Effect='swirl'|'rain'|'dirt'|'dust'|'glass'
 // ramp: a road with a ramp at the far end, for the hero's drift.
 export function createCarStage(mount:HTMLElement,{mirror:useMirror=true,lite=false,floor=true,ramp=false,effects=[] as Effect[],onStatus=(_:string)=>{},onReady=()=>{}}={}){
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})
- renderer.setPixelRatio(Math.min(devicePixelRatio,lite?1.5:2))
+ renderer.setPixelRatio(Math.min(devicePixelRatio,lite?1.25:2))
  // Neutral keeps paint colours true; ACES shifts dark paints and whites.
  renderer.toneMapping=THREE.NeutralToneMapping
  renderer.toneMappingExposure=1.2
@@ -225,10 +225,11 @@ export function createCarStage(mount:HTMLElement,{mirror:useMirror=true,lite=fal
  renderer.debug.checkShaderErrors=process.env.NODE_ENV!=='production'
  renderer.domElement.style.cssText='display:block;width:100%;height:100%'
  mount.appendChild(renderer.domElement)
- renderer.domElement.addEventListener('webglcontextlost',event=>{
+ const contextLost=(event:Event)=>{
   event.preventDefault()
-  onStatus('The graphics card ran out of memory. Reload the page to try again.')
- })
+  onStatus('The graphics card ran out of memory.')
+ }
+ renderer.domElement.addEventListener('webglcontextlost',contextLost)
 
  const scene=new THREE.Scene()
  const environment=new THREE.PMREMGenerator(renderer)
@@ -770,6 +771,10 @@ export function createCarStage(mount:HTMLElement,{mirror:useMirror=true,lite=fal
     materials.forEach(material=>material.dispose())
    })
    renderer.dispose()
+   // Give the GPU context back now; phones run out if they wait for the
+   // garbage collector. Our own listener must not report this as a failure.
+   renderer.domElement.removeEventListener('webglcontextlost',contextLost)
+   renderer.forceContextLoss()
  }
 }
 

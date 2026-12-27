@@ -199,7 +199,7 @@ function mergeByMaterial(root:THREE.Object3D){
 
 export function createShowroom(mount:HTMLElement,{lite=false,light=false,onStatus=(_:string)=>{},onReady=()=>{}}={}){
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})
- renderer.setPixelRatio(Math.min(devicePixelRatio,lite?1.5:2))
+ renderer.setPixelRatio(Math.min(devicePixelRatio,lite?1.25:2))
  renderer.toneMapping=THREE.NeutralToneMapping
  renderer.toneMappingExposure=1.15
  renderer.outputColorSpace=THREE.SRGBColorSpace
@@ -208,7 +208,8 @@ export function createShowroom(mount:HTMLElement,{lite=false,light=false,onStatu
  renderer.debug.checkShaderErrors=process.env.NODE_ENV!=='production'
  renderer.domElement.style.cssText='display:block;width:100%;height:100%'
  mount.appendChild(renderer.domElement)
- renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();onStatus('The graphics card ran out of memory.')})
+ const contextLost=(event:Event)=>{event.preventDefault();onStatus('The graphics card ran out of memory.')}
+ renderer.domElement.addEventListener('webglcontextlost',contextLost)
 
  const scene=new THREE.Scene()
  const pmrem=new THREE.PMREMGenerator(renderer)
@@ -549,6 +550,9 @@ export function createShowroom(mount:HTMLElement,{lite=false,light=false,onStatu
   pmrem.dispose();mirror?.dispose();scene.environment?.dispose()
   dispose(scene)
   renderer.dispose()
+  // As in car-stage: hand the GPU context back at once.
+  renderer.domElement.removeEventListener('webglcontextlost',contextLost)
+  renderer.forceContextLoss()
  }
  return {
   update,setTheme,render,

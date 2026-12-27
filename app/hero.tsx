@@ -29,17 +29,23 @@ function Story({index}:{index:number}){
   const progressBar=el.querySelector<HTMLElement>('.strip [aria-current]')!
   // The car is built when the chapter comes near and released once it has
   // left, so no more than two 3D views run at once.
-  let car:CarStage|null=null,loading=0,disposed=false,lastStep=-2
+  let car:CarStage|null=null,loading=0,disposed=false,lastStep=-2,failures=0
   const sequence={
    preload(){
-    if(car||loading)return
+    // After a lost context, try again on a later visit, a few times at most.
+    if(car||loading||failures>2)return
+    setUnavailable(false)
     const ticket=loading=Math.random()
     import('./car3d/car-stage').then(({createCarStage,carModels})=>{
      if(disposed||loading!==ticket)return
      loading=0
      try{
       car=createCarStage(carMount.current!,{mirror:innerWidth>760,lite:innerWidth<=760,effects:scene.effects,onReady:()=>{setCarReady(true);lastProgress=-1;schedule()},
-       onStatus:text=>{if(/could not|ran out/.test(text))setUnavailable(true)}})
+       onStatus:text=>{
+        if(!/could not|ran out/.test(text))return
+        failures++;setUnavailable(true)
+        if(/ran out/.test(text))sequence.release()
+       }})
      }catch{setUnavailable(true);return}
      car.setPaint(scene.paint);car.setStripes(!!scene.stripes)
      car.load(carModels.find(model=>model.id===scene.model)!)
@@ -96,7 +102,8 @@ function Story({index}:{index:number}){
    if(!near){sequence.release();return}
    sequence.preload()
    schedule()
-  },{rootMargin:'75% 0px'})
+  // Phones build only the chapter on screen, so one 3D view runs at a time.
+  },{rootMargin:innerWidth<=760?'5% 0px':'75% 0px'})
   watcher.observe(el)
   window.addEventListener('scroll',schedule,{passive:true})
   window.addEventListener('resize',schedule)
