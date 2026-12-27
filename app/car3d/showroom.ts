@@ -336,6 +336,21 @@ export function createShowroom(mount:HTMLElement,{lite=false,light=false,onStatu
  // Compiles in progress. three.js polls its programs until they are ready,
  // so nothing may be disposed until every one has finished.
  const compiling=new Set<Promise<unknown>>()
+ // Compiles what the screen needs and, on wide screens, the versions the
+ // mirror needs too: it draws the scene again into its own texture, with
+ // different shader variants that would otherwise link while drawing.
+ function compileFor(object:THREE.Object3D,target:THREE.Scene){
+  const jobs=[renderer.compileAsync(object,camera,target)]
+  if(mirror){
+   const was=renderer.getRenderTarget()
+   renderer.setRenderTarget(mirror.getRenderTarget())
+   mirror.visible=false
+   jobs.push(renderer.compileAsync(object,camera,target))
+   mirror.visible=true
+   renderer.setRenderTarget(was)
+  }
+  return Promise.all(jobs)
+ }
 
  function prepare(gltf:GLTF,model:CarModel,slot:Slot){
   const root=gltf.scene
@@ -385,21 +400,25 @@ export function createShowroom(mount:HTMLElement,{lite=false,light=false,onStatu
  // compiles several cars at once.
  let progress=0
  async function loadAll(){
+  // Every file starts downloading now; they are prepared and compiled in
+  // order, one at a time, as each arrives.
+  const downloads=slots.map(slot=>loader.loadAsync(`/models/${slot.id}.glb`))
+  downloads.forEach(download=>download.catch(()=>{}))
   for(let i=0;i<slots.length&&!disposed;i++){
    const slot=slots[i]
    const model=carModels.find(m=>m.id===slot.id)!
    let gltf:GLTF
-   try{gltf=await loader.loadAsync(`/models/${model.id}.glb`)}catch(error){
+   try{gltf=await downloads[i]}catch(error){
     console.warn('Showroom: could not load',model.id,error)
     if(i===0)onStatus('The 3D model could not be loaded.')
     continue
    }
-   if(disposed){dispose(gltf.scene);return}
+   if(disposed){dispose(gltf.scene);downloads.slice(i+1).forEach(d=>d.then(g=>dispose(g.scene),()=>{}));return}
    let group:THREE.Group
    try{group=prepare(gltf,model,slot)}catch(error){console.warn('Showroom: could not prepare',model.id,error);dispose(gltf.scene);continue}
    // Some GPUs never report a background compile as finished; after a few
    // seconds the car goes in anyway and compiles on its first frame.
-   const job=renderer.compileAsync(group,camera,scene).catch(error=>console.warn('Showroom: compile failed',model.id,error))
+   const job=compileFor(group,scene).catch(error=>console.warn('Showroom: compile failed',model.id,error))
    compiling.add(job)
    const slow=await Promise.race([job.then(()=>false),new Promise<boolean>(done=>setTimeout(()=>done(true),5000))])
    if(slow)console.warn('Showroom: compile still running after 5s, adding',model.id)
@@ -413,7 +432,17 @@ export function createShowroom(mount:HTMLElement,{lite=false,light=false,onStatu
    if(i===0){onStatus('');onReady()}
   }
  }
- loadAll()
+ // The studio itself (brand, floor, road, mirror) compiles in the background
+ // too; drawing it before that would stall the page while its shaders link.
+ let studioReady=false
+ const studioJob=compileFor(scene,scene).catch(error=>console.warn('Showroom: studio compile failed',error))
+ compiling.add(studioJob)
+ Promise.race([studioJob,new Promise(done=>setTimeout(done,5000))]).then(()=>{
+  studioReady=true
+  if(!disposed)update(progress)
+  loadAll()
+ })
+ studioJob.then(()=>compiling.delete(studioJob))
 
  let width=0,height=0
  function resize(){
@@ -469,7 +498,7 @@ export function createShowroom(mount:HTMLElement,{lite=false,light=false,onStatu
   render()
   return sound
  }
- function render(){if(!disposed&&width)renderer.render(scene,camera)}
+ function render(){if(!disposed&&width&&studioReady)renderer.render(scene,camera)}
 
  function teardown(){
   draco.dispose();pmrem.dispose();mirror?.dispose();scene.environment?.dispose()

@@ -102,3 +102,9 @@ html.introActive .toTop{display:none}
 .soundToggle:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 @media(max-width:760px){.soundToggle{top:86px;height:30px;padding:0 11px}}
 [data-theme="light"] .soundToggle{background:#ffffffcc;color:#1d3450;border-color:#1d345033}
+
+.showroomStill{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:var(--reveal);transition:opacity .7s ease}
+.showroomStill img{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.showroomStill.hidden{opacity:0}
+@media (max-width:760px){.showroomStill{-webkit-mask-image:linear-gradient(#000 55%,transparent 86%);mask-image:linear-gradient(#000 55%,transparent 86%)}}
+[data-theme="light"] .showroomStill.forDark,html:not([data-theme="light"]) .showroomStill.forLight{display:none}

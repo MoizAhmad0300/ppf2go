@@ -1,5 +1,6 @@
 "use client"
 import {useRef,useEffect,useState} from "react"
+import {preload} from "react-dom"
 import {ArrowDown,ArrowUpRight,Volume2,VolumeX} from "lucide-react"
 import type {Showroom} from "./car3d/showroom"
 import "./garage.css"
@@ -21,7 +22,12 @@ export default function Garage(){
  const background=useRef<HTMLCanvasElement>(null)
  const logo=useRef<HTMLImageElement>(null)
  const carMount=useRef<HTMLDivElement>(null)
+ // Start the first car and its decoder downloading with the page.
+ preload('/models/ford-mustang-gt500.glb',{as:'fetch',crossOrigin:'anonymous'})
+ preload('/draco/draco_wasm_wrapper.js',{as:'fetch',crossOrigin:'anonymous'})
+ preload('/draco/draco_decoder.wasm',{as:'fetch',crossOrigin:'anonymous'})
  const [fallback,setFallback]=useState(false)
+ const [ready,setReady]=useState(false)
  const [soundOn,setSoundOn]=useState(false)
  const soundSwitch=useRef<(on:boolean)=>void>(()=>{})
  useEffect(()=>{
@@ -77,7 +83,7 @@ export default function Garage(){
     if(disposed||!near)return
     try{
      room=createShowroom(carMount.current!,{lite:innerWidth<=760,light:isLight(),
-      onReady:()=>{roomReady=true;lastProgress=-1;schedule()},
+      onReady:()=>{roomReady=true;setReady(true);lastProgress=-1;schedule()},
       onStatus:text=>{if(/could not|ran out/.test(text))setFallback(true)}})
     }catch{setFallback(true)}
    }).catch(()=>{loading=false;setFallback(true)})
@@ -176,7 +182,12 @@ export default function Garage(){
    <div className="speedLines" aria-hidden="true"/>
    <div className="tunnelGlow" aria-hidden="true"/>
    <div ref={carMount} className="heroCar" role="img" aria-label="PPF2GO showroom: five cars stand before the brand name; a black coupe drifts round and leads them up the ramp into the tunnel"/>
-   {fallback&&<img className="shelby" src="/shelby.webp" alt="Black sports coupe on a showroom turntable"/>}
+   {/* A still of the showroom while the 3D one loads, and in its place if it cannot run. */}
+   {(['','-light'] as const).map(theme=>
+    <picture key={theme} className={'showroomStill'+(theme?' forLight':' forDark')+(ready&&!fallback?' hidden':'')} aria-hidden="true">
+     <source media="(max-width:760px)" srcSet={'/showroom-tall'+theme+'.webp'}/>
+     <img src={'/showroom-wide'+theme+'.webp'} alt=""/>
+    </picture>)}
    <div className="garageInfo">
     <div><div className="label"><i/>Black muscle coupe</div><h2>Paint protection <em>film.</em></h2></div>
     <a href="#ppf" className="btn">See the installation <ArrowUpRight size={18}/></a>
