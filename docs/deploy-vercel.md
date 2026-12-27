@@ -76,3 +76,14 @@ To compare fairly:
 - Lag in dev but not in preview or production: it is dev-mode overhead, so ignore it.
 - Lag in preview and production both: the cause is rendering (WebGL, model size, video decode) or the device's GPU, not the network.
 - Lag only in production: the cause is download size or latency. Check that models are cached (`x-vercel-cache`) and how large the files are.
+
+## 8. Media scripts (local only)
+
+The scripts in `scripts/studio/` and `scripts/media/` encode video with ffmpeg.
+The Windows ffmpeg package is not in `package.json`, because Vercel builds on
+Linux and cannot install it. Install it locally, without saving, when you need
+those scripts:
+
+```powershell
+npm install --no-save @ffmpeg-installer/win32-x64
+```

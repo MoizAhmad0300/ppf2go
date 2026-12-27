@@ -38,8 +38,5 @@
     "playwright": "^1.62.1",
     "sharp": "^0.35.5",
     "typescript": "^5.9.3"
-  },
-  "optionalDependencies": {
-    "@ffmpeg-installer/win32-x64": "^4.1.0"
   }
 }
